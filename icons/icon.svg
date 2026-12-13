@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#3a2416"/><stop offset=".6" stop-color="#160d09"/><stop offset="1" stop-color="#060403"/></radialGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0201c"/><stop offset="1" stop-color="#5c0000"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
+  <circle cx="256" cy="250" r="210" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#6b4a30" stroke-width="14"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#a0683a" stroke-width="3" stroke-dasharray="6 18"/>
+  <!-- heart -->
+  <path d="M256 400 C150 330 104 270 110 205 C116 150 160 122 202 128 C230 132 248 150 256 170 C264 150 282 132 310 128 C352 122 396 150 402 205 C408 270 362 330 256 400 Z" fill="url(#h)" stroke="#1a0302" stroke-width="8"/>
+  <!-- crack -->
+  <path d="M256 170 L240 214 L268 240 L236 286 L262 318 L248 360" fill="none" stroke="#0d0503" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M256 170 L240 214 L268 240 L236 286 L262 318 L248 360" fill="none" stroke="#ffbf5a" stroke-width="3" stroke-linejoin="round" opacity=".8"/>
+  <!-- sword through -->
+  <path d="M120 400 L392 128" stroke="#1a120c" stroke-width="22" stroke-linecap="round"/>
+  <path d="M150 370 L392 128" stroke="#b8b2a8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M176 344 L392 128" stroke="#eae4d8" stroke-width="3"/>
+  <path d="M132 336 L184 388" stroke="#6b4a30" stroke-width="16" stroke-linecap="round"/>
+  <path d="M106 414 L136 384" stroke="#3b2618" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="102" cy="418" r="12" fill="#a0683a"/>
+  <!-- drips -->
+  <path d="M220 372 q8 26 0 40 q-8 -14 0 -40z M286 380 q7 20 0 32 q-7 -12 0 -32z" fill="#8a0c0c"/>
+</svg>
