@@ -19,8 +19,10 @@ players, wins and game history stay on the phone.
   comes off life and fills a red ring towards 21. The pill under the life total
   switches between commander damage and other damage. Partner commanders get two
   portraits (turn on the partner button at setup).
-- **Character attacks:** with an attacker picked, the 1 to 5 buttons send their
-  character walking on to strike the life total, bigger from 1 to 5. Each has
+- **Character attacks:** every tap on 1 to 5 sends a character walking on to
+  strike the life total, bigger from 1 to 5. With an attacker picked it is their
+  character; otherwise it is whoever last hit that player, or a random opponent
+  (and the damage is plain life loss). Each has
   its own sounds, made in the browser with no sound files. Tap the panel to skip.
   - Luke, the baked bean: bean flick, sauce squirt, bean volley, the tin comes
     down, tidal wave of beans.

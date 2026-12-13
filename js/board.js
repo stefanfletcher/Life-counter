@@ -1,5 +1,5 @@
 // The game board: one rotated panel per seat, plus the small hub in the middle.
-import { avatarUrl, getAvatar } from './avatars.js';
+import { AVATARS, avatarUrl, getAvatar } from './avatars.js';
 import { CMD_LETHAL, changeLife, commanderHit, cmdFrom, isOut, save, settle } from './game.js';
 import { bloodSplash, heartFloat, playAttack, toLocal } from './fx.js';
 import { attackSound, bloodSound, heartSound, victorySound, fallSound, unlockAudio } from './audio.js';
@@ -228,12 +228,20 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
     if (navigator.vibrate) navigator.vibrate([15, 30, 10 + amount * 8]);
     if (armed) rearm(v);
 
-    if (armed && settings.effects) {
-      const attacker = game.players[armed.src];
-      const cls = getAvatar(attacker.avatar).cls;
+    // Every quick hit plays a character attack. With no attacker picked, the
+    // character is whoever last hit this player, or else a random opponent.
+    let attackerAvatar = null;
+    if (armed) {
+      v.lastAttacker = armed.src;
+      attackerAvatar = game.players[armed.src].avatar;
+    } else {
+      attackerAvatar = defaultAttacker(v);
+    }
+    if (settings.effects && attackerAvatar) {
+      const cls = getAvatar(attackerAvatar).cls;
       v.hold = true;
       attackSound(cls, amount, cls === 'mage' || cls === 'fairy' ? 0.52 : 0.56);
-      v.attack = playAttack(v, attacker.avatar, amount, () => {
+      v.attack = playAttack(v, attackerAvatar, amount, () => {
         v.hold = false;
         afterChange(v, -amount);
       });
@@ -241,11 +249,14 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
       return;
     }
     afterChange(v, -amount);
-    if (settings.effects) {
-      const L = v.lifeZone;
-      bloodSplash(v.frame, L.offsetLeft + L.offsetWidth / 2, L.offsetTop + L.offsetHeight / 2, 0.8 + amount * 0.3);
-      bloodSound();
-    }
+  }
+
+  function defaultAttacker(v) {
+    if (v.lastAttacker !== undefined && !isOut(game, v.lastAttacker)) return game.players[v.lastAttacker].avatar;
+    const foes = game.players.map((_, j) => j).filter((j) => j !== v.i && !isOut(game, j));
+    if (foes.length) return game.players[foes[Math.floor(Math.random() * foes.length)]].avatar;
+    // solo practice: a random character from the roster
+    return AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
   }
 
   function toggleArm(v, src, slot) {
