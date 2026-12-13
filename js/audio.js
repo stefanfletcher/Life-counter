@@ -219,7 +219,71 @@ const sfx = {
     [1, 2.3, 4.1, 6.7].forEach((m, i) => tone(t, { type: 'square', freq: 310 * m, d: 0.25 - i * 0.04, peak: 0.08, lp: 4000 }));
     noiseHit(t, { type: 'highpass', freq: 2000, d: 0.06, peak: 0.4 });
   },
-  // fairy
+  // sleeper
+  snore(t, n) {
+    const dur = 0.5 + n * 0.08;
+    const src = noise();
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 380;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 32;
+    const lg = ctx.createGain();
+    lg.gain.value = 0.35;
+    const am = ctx.createGain();
+    am.gain.value = 0.6;
+    lfo.connect(lg).connect(am.gain);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.7 + n * 0.05, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(am).connect(g).connect(master);
+    src.start(t, Math.random());
+    lfo.start(t);
+    src.stop(t + dur + 0.05);
+    lfo.stop(t + dur + 0.05);
+  },
+  alarm(t) {
+    for (let i = 0; i < 6; i++) tone(t + i * 0.07, { type: 'square', freq: i % 2 ? 1800 : 2100, d: 0.05, peak: 0.08, lp: 5000 });
+  },
+  pillow(t) {
+    noiseHit(t, { type: 'lowpass', freq: 500, a: 0.01, d: 0.15, peak: 0.6 });
+  },
+  // waiter
+  snap(t) {
+    noiseHit(t, { type: 'highpass', freq: 2500, a: 0.001, d: 0.04, peak: 0.8 });
+  },
+  smash(t, n) {
+    for (let i = 0; i < 6 + n * 3; i++) {
+      const tt = t + Math.random() * 0.15;
+      tone(tt, { type: 'sine', freq: 2500 + Math.random() * 3500, d: 0.08 + Math.random() * 0.1, peak: 0.08 });
+    }
+    noiseHit(t, { type: 'highpass', freq: 3500, d: 0.2, peak: 0.5 });
+  },
+  pop(t) {
+    tone(t, { type: 'sine', freq: 600, to: 150, a: 0.001, d: 0.06, peak: 0.6 });
+    noiseHit(t + 0.02, { type: 'highpass', freq: 4000, a: 0.05, d: 0.5, peak: 0.25 });
+  },
+  bell(t) {
+    [1, 2.4, 5.4].forEach((m, i) => tone(t, { type: 'sine', freq: 1760 * m, d: 0.8 - i * 0.2, peak: 0.14 / (i + 1) }));
+  },
+  // kebab
+  sizzle(t, n) {
+    noiseHit(t, { type: 'highpass', freq: 5000, a: 0.05, d: 0.4 + n * 0.05, peak: 0.25 });
+    for (let i = 0; i < 8; i++) noiseHit(t + Math.random() * 0.4, { type: 'highpass', freq: 6000, d: 0.01, peak: 0.3 });
+  },
+  shing(t) {
+    noiseHit(t, { type: 'bandpass', freq: 4000, q: 8, a: 0.005, d: 0.15, peak: 0.6 });
+    tone(t, { type: 'sine', freq: 3200, d: 0.25, peak: 0.08 });
+  },
+  // wall
+  crumble(t, n) {
+    for (let i = 0; i < 6 + n * 4; i++) {
+      const tt = t + Math.random() * (0.2 + n * 0.06);
+      noiseHit(tt, { type: 'bandpass', freq: 300 + Math.random() * 900, q: 1.5, d: 0.05 + Math.random() * 0.06, peak: 0.35 });
+    }
+  },
+  // (chime is used by the sleeper's dream sparkle)
   chime(t, n) {
     const notes = [1318, 1568, 1976, 2349, 2637];
     for (let i = 0; i < 2 + n; i++) tone(t + i * 0.05, { type: 'sine', freq: notes[i % notes.length] * (i >= 5 ? 2 : 1), d: 0.5, peak: 0.12 });
@@ -298,11 +362,39 @@ export function attackSound(cls, amount, hitDelay) {
       if (amount === 4) sfx.tin(h);
       sfx.splat(h, amount);
       if (amount >= 3) sfx.glorp(h + 0.08);
-    } else if (cls === 'fairy') {
-      sfx.shimmer(t);
-      sfx.chime(h - 0.15, amount);
-      if (amount >= 3) sfx.boom(h, amount - 2);
-      if (amount === 4) sfx.tear(h, 1);
+    } else if (cls === 'sleeper') {
+      sfx.snore(t, amount);
+      if (amount === 2) sfx.pillow(h);
+      else if (amount === 4) sfx.alarm(h);
+      else if (amount === 5) {
+        sfx.snore(h - 0.3, 5);
+        sfx.boom(h + 0.1, 2);
+      } else sfx.thud(h, 1);
+    } else if (cls === 'waiter') {
+      sfx.bell(t);
+      if (amount === 1) sfx.snap(h);
+      else if (amount === 2) sfx.thud(h, 2);
+      else if (amount === 3) {
+        sfx.smash(h, 1);
+        sfx.smash(h + 0.12, 1);
+      } else if (amount === 4) {
+        sfx.clash(h, 2);
+        sfx.smash(h + 0.05, 2);
+      } else {
+        sfx.pop(h - 0.18);
+        sfx.smash(h, 3);
+      }
+    } else if (cls === 'kebab') {
+      sfx.sizzle(t, amount);
+      if (amount === 3) [0, 0.07, 0.14].forEach((d) => sfx.shing(h - 0.12 + d));
+      else if (amount === 4) sfx.shing(h - 0.1);
+      sfx.splat(h, amount);
+      if (amount === 5) sfx.glorp(h + 0.1);
+    } else if (cls === 'wall') {
+      sfx.boots(t, 1);
+      sfx.thud(h, amount);
+      sfx.crumble(h, amount);
+      if (amount >= 4) sfx.boom(h, amount);
     } else if (cls === 'soldier') {
       sfx.boots(t, amount);
       if (amount === 4) sfx.horn(t + 0.05, amount);

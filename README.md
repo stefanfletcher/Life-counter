@@ -26,10 +26,16 @@ players, wins and game history stay on the phone.
   its own sounds, made in the browser with no sound files. Tap the panel to skip.
   - Luke, the baked bean: bean flick, sauce squirt, bean volley, the tin comes
     down, tidal wave of beans.
-  - Josh, the fairy: pixie dust, wand bolt, swarm of motes, thorny vines,
-    starfall.
+  - Josh, asleep in bed: a Z to the face, a thrown pillow, a flurry of Zs, a
+    ringing alarm clock, an almighty snore and the duvet.
   - Stefan, the soldier: shield punch, slash, double slash, war horn then a cut,
     shield charge and overhead cleave.
+  - Carole, the French waiter: napkin flick, thrown baguette, flying plates,
+    the tray, champagne and the bill.
+  - Liam, the doner kebab: chilli sauce, onion rings, the slicer, the spit, the
+    whole cone spinning.
+  - Jack, the wall: one brick, two bricks, a barrage, a slab of wall, the whole
+    wall coming down.
   - Mages cast (ember, hex bolt, chain lightning, shadow tendrils, pillar of
     black fire), warriors swing (pommel jab, slash, cross slash, shield bash,
     leaping cleave) and zombies lunge (claw, bite, rake, hands from the ground,
@@ -39,14 +45,16 @@ players, wins and game history stay on the phone.
 - **Out and wins:** a player at 0 life or 21 commander damage from one
   commander is stamped "Fallen" (never removed). When everyone else has fallen
   and one player is still above 0, that player's win is recorded automatically.
-  If the last players fall together, no win is recorded. Bringing a fallen
-  player back takes the win back off.
+  If the last players fall together, no win is recorded. A moment later the
+  game ends with a results screen (winner, wins so far, final life) and buttons
+  for a rematch, a new table, the leaderboard or home.
 - **Leaderboard and game history:** players are ranked by total wins, with
   games played and win rate. Every finished game is listed with its date,
   length, players and final life. Wins can be fixed by hand, a game can be
   deleted, and everything can be backed up to a file and restored.
-- **Characters:** nine original portraits. Luke the baked bean, Josh the fairy
-  and Stefan the soldier, plus six more in three classes. Mage: The Ash Hexer,
+- **Characters:** twelve original portraits. Luke the baked bean, Josh asleep
+  in bed, Stefan the soldier, Carole the French waiter, Liam the doner kebab and
+  Jack the wall, plus six more in three classes. Mage: The Ash Hexer,
   The Bone Oracle. Warrior: The Grave Knight, The Pit Reaver. Zombie: The
   Rotting Thrall, The Drowned Bride.
 - **Also:** the screen stays awake while the app is open, the game survives

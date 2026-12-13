@@ -1,5 +1,5 @@
 // Offline support: keep a copy of every file the app needs.
-const VERSION = 'wlia-v1';
+const VERSION = 'wlia-v2';
 const FILES = [
   './',
   'index.html',

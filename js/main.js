@@ -3,7 +3,7 @@ import { AVATARS, CLASSES, avatarUrl, getAvatar } from './avatars.js';
 import * as store from './store.js';
 import { createGame, rematch, save, isOut } from './game.js';
 import { mountBoard, layoutFor, isLandscape, rotFor, esc } from './board.js';
-import { setSoundEnabled, unlockAudio, victorySound } from './audio.js';
+import { setSoundEnabled, unlockAudio } from './audio.js';
 import { ICONS } from './icons.js';
 
 const app = document.getElementById('app');
@@ -40,7 +40,7 @@ function teardownBoard() {
   boardCtl = null;
 }
 
-export function modal(content, { onClose } = {}) {
+export function modal(content, { onClose, dismissable = true } = {}) {
   const back = h(`<div class="modal-back"><div class="modal" role="dialog" aria-modal="true"></div></div>`);
   const box = back.firstElementChild;
   if (typeof content === 'string') box.innerHTML = content;
@@ -51,7 +51,7 @@ export function modal(content, { onClose } = {}) {
     onClose && onClose();
   };
   back.addEventListener('click', (e) => {
-    if (e.target === back) close();
+    if (e.target === back && dismissable) close();
   });
   return { box, close };
 }
@@ -346,14 +346,55 @@ function startGame(g) {
     onMenu: openGameMenu,
     onDice: openDice,
     onFinished: (kind) => {
-      if (kind === 'draw') toast('Nobody survives. No win recorded.', 2600);
-      if (kind === 'win' && game.result) {
-        const names = game.result.winners.map((i) => esc(game.players[i].name)).join(' and ');
-        const saved = game.result.winners.some((i) => game.players[i].pid);
-        toast(`${names} wins!${saved ? '<br><small style="color:var(--muted)">Added to the leaderboard</small>' : ''}`, 2600);
-      }
+      // Let the last blow and the victory moment play, then end the game.
+      const g = game;
+      setTimeout(() => {
+        if (game === g && g.result) endGame(g);
+      }, kind === 'win' ? 2200 : 1600);
     },
   });
+}
+
+// The game is over: the result is already on the leaderboard. Close the game
+// so it no longer resumes, and offer what to do next.
+function endGame(g) {
+  if (g.ended) return;
+  g.ended = true;
+  store.saveCurrentGame(null);
+  const r = g.result;
+  const profiles = store.getProfiles();
+  const order = g.players.map((p, i) => i).sort((a, b) => (r.winners.includes(b) ? 1 : 0) - (r.winners.includes(a) ? 1 : 0) || g.life[b] - g.life[a]);
+  const winnerHtml = r.draw
+    ? `<p class="go-sub">Nobody survives. No win recorded.</p>`
+    : r.winners
+        .map((i) => {
+          const p = g.players[i];
+          const prof = p.pid && profiles.find((x) => x.id === p.pid);
+          return `<div class="go-winner"><img src="${avatarUrl(p.avatar)}" alt=""><b>${esc(p.name)}</b><span>${prof ? `Win recorded. ${prof.wins} ${prof.wins === 1 ? 'win' : 'wins'} in total.` : 'Playing as a guest, so no win is saved.'}</span></div>`;
+        })
+        .join('');
+  const m = modal(
+    `<h3>${r.draw ? 'Everyone has fallen' : 'Last one standing'}</h3>
+    ${winnerHtml}
+    <div class="go-list">${order
+      .map((i) => `<div class="go-row ${r.winners.includes(i) ? 'w' : ''}"><img src="${avatarUrl(g.players[i].avatar)}" alt=""><span>${esc(g.players[i].name)}</span><b>${g.life[i]}</b></div>`)
+      .join('')}</div>
+    <div class="menu-grid" style="margin-top:14px">
+      <button class="btn primary wide" data-a="rematch">Rematch</button>
+      <button class="btn" data-a="new">New table</button>
+      <button class="btn" data-a="board">Leaderboard</button>
+      <button class="btn ghost wide" data-a="home">Home</button>
+    </div>`,
+    { dismissable: false }
+  );
+  const on = (a, fn) => (m.box.querySelector(`[data-a=${a}]`).onclick = () => {
+    m.close();
+    fn();
+  });
+  on('rematch', () => startGame(rematch(g)));
+  on('new', showSetup);
+  on('board', () => showLeaderboard(showHome));
+  on('home', showHome);
 }
 
 function openGameMenu() {
