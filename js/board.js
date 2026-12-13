@@ -240,7 +240,7 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
     if (settings.effects && attackerAvatar) {
       const cls = getAvatar(attackerAvatar).cls;
       v.hold = true;
-      attackSound(cls, amount, cls === 'mage' || cls === 'fairy' ? 0.52 : 0.56);
+      attackSound(cls, amount, cls === 'mage' || cls === 'sleeper' ? 0.52 : 0.56);
       v.attack = playAttack(v, attackerAvatar, amount, () => {
         v.hold = false;
         afterChange(v, -amount);

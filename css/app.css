@@ -391,3 +391,15 @@ h2.section { font-family: var(--deco); font-size: 1.4rem; color: var(--bone); ma
 .cmd-line .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .cmd-line .val { text-align: center; font-size: 20px; color: #ffd0c0; }
 .cmd-line .icon-btn { width: 44px; height: 40px; font-size: 22px; font-weight: 800; }
+
+/* game over */
+.go-winner { display: grid; justify-items: center; gap: 6px; text-align: center; margin-bottom: 10px; }
+.go-winner img { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--candle); box-shadow: 0 0 30px rgba(255,160,40,.5); }
+.go-winner b { font-family: var(--deco); font-size: 1.6rem; color: var(--bone); }
+.go-winner span, .go-sub { color: var(--muted); font-size: .9rem; text-align: center; }
+.go-list { display: grid; gap: 4px; }
+.go-row { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 8px; color: var(--muted); }
+.go-row img { width: 32px; height: 32px; border-radius: 50%; filter: grayscale(.8); }
+.go-row b { font-size: 1.1rem; }
+.go-row.w { color: var(--candle); background: rgba(255,160,40,.08); }
+.go-row.w img { filter: none; }

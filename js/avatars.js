@@ -299,43 +299,162 @@ const LUKE_BEAN = frame(
   `
 );
 
-const JOSH_FAIRY = frame(
-  `<stop offset="0" stop-color="#1e3a4a"/><stop offset="0.55" stop-color="#0e1a24"/><stop offset="1" stop-color="#04080c"/>`,
+const JOSH_SLEEPER = frame(
+  `<stop offset="0" stop-color="#1e2440"/><stop offset="0.55" stop-color="#0e1020"/><stop offset="1" stop-color="#04050a"/>`,
   `
-  <!-- wings -->
-  <g opacity="0.85">
-    <path d="M52 62 C30 30 4 26 8 48 C10 62 30 70 52 66 Z" fill="#6fd8e8" opacity="0.35" stroke="#bff4ff" stroke-width="1"/>
-    <path d="M68 62 C90 30 116 26 112 48 C110 62 90 70 68 66 Z" fill="#6fd8e8" opacity="0.35" stroke="#bff4ff" stroke-width="1"/>
-    <path d="M52 70 C34 76 14 92 22 102 C30 108 44 92 54 74 Z" fill="#b08cff" opacity="0.35" stroke="#e0d0ff" stroke-width="1"/>
-    <path d="M68 70 C86 76 106 92 98 102 C90 108 76 92 66 74 Z" fill="#b08cff" opacity="0.35" stroke="#e0d0ff" stroke-width="1"/>
-    <path d="M50 64 L16 40 M50 64 L26 56 M70 64 L104 40 M70 64 L94 56 M54 74 L28 96 M66 74 L92 96" stroke="#dffaff" stroke-width="0.6"/>
+  <!-- moon through the window -->
+  <rect x="78" y="10" width="30" height="30" rx="2" fill="#0a0c18" stroke="#3a3020" stroke-width="2"/>
+  <path d="M93 10 V40 M78 25 H108" stroke="#3a3020" stroke-width="1.5"/>
+  <circle cx="98" cy="18" r="5" fill="#e8e4c8"/><circle cx="96" cy="17" r="4.4" fill="#0a0c18"/>
+  <!-- headboard -->
+  <path d="M6 54 Q6 40 20 40 L60 40 Q72 40 72 54 L72 70 L6 70 Z" fill="#4a3220" stroke="#2a1a10" stroke-width="2"/>
+  <path d="M14 46 L14 70 M26 44 L26 70 M38 44 L38 70 M50 44 L50 70 M62 46 L62 70" stroke="#2a1a10" stroke-width="1.5"/>
+  <!-- pillow -->
+  <path d="M10 64 Q8 52 24 52 L58 54 Q72 56 70 66 Q66 76 40 76 Q12 76 10 64 Z" fill="#d8d4e0"/>
+  <path d="M20 58 q16 -3 40 2" stroke="#b0aac0" stroke-width="1.2" fill="none"/>
+  <!-- head, tilted, sound asleep -->
+  <g transform="rotate(-18 40 62)">
+    <path d="M40 46 C30 46 25 54 25 62 C25 72 32 78 40 78 C49 78 55 72 55 62 C55 54 50 46 40 46 Z" fill="#e0b898"/>
+    <!-- nightcap -->
+    <path d="M24 58 C24 44 36 38 48 42 C60 34 76 40 84 52 L74 54 C68 48 60 48 56 54 C46 50 34 52 24 58 Z" fill="#4a5ab0"/>
+    <path d="M22 58 Q38 50 58 56" stroke="#eae6f0" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="84" cy="54" r="5" fill="#eae6f0"/>
+    <path d="M46 44 l6 -2 M62 44 l6 2" stroke="#6a7ad0" stroke-width="2"/>
+    <!-- closed eyes and eye bags -->
+    <path d="M30 62 q4 3 8 0 M44 62 q4 3 8 0" stroke="#3a2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M30 65 q4 2 8 0 M44 65 q4 2 8 0" stroke="#a07a68" stroke-width="0.9" fill="none"/>
+    <!-- open snoring mouth and drool -->
+    <ellipse cx="41" cy="71" rx="3.5" ry="2.6" fill="#4a1a18"/>
+    <path d="M38 72 q-1 6 1 9 q2 -3 0 -9 z" fill="#bfe8ff" opacity="0.85"/>
+    <!-- stubble -->
+    <g fill="#8a6a5a" opacity="0.6"><circle cx="34" cy="73" r="0.6"/><circle cx="37" cy="76" r="0.6"/><circle cx="46" cy="75" r="0.6"/><circle cx="49" cy="72" r="0.6"/></g>
   </g>
-  <!-- body / tunic of leaves -->
-  <path d="M34 120 Q38 92 50 86 L70 86 Q82 92 86 120 Z" fill="#1e3a2a"/>
-  <path d="M42 96 l8 10 l-2 -14 l8 12 l2 -14 l6 14 l2 -12 l6 12" stroke="#4a8a5a" stroke-width="1.5" fill="none"/>
+  <!-- duvet -->
+  <path d="M0 120 L0 84 Q20 74 50 80 Q80 72 104 78 Q116 80 120 86 L120 120 Z" fill="#6a3a5a"/>
+  <path d="M0 92 Q30 84 60 90 Q90 84 120 92" stroke="#8a5a7a" stroke-width="2" fill="none"/>
+  <path d="M10 104 l10 -4 l10 4 l10 -4 l10 4 l10 -4 l10 4 l10 -4 l10 4 l10 -4 l10 4" stroke="#4a2440" stroke-width="1.5" fill="none"/>
+  <!-- crisps packet and a can on the duvet -->
+  <path d="M80 86 L96 82 L100 100 L84 104 Z" fill="#d8a020" stroke="#6a4a10"/>
+  <path d="M84 92 l12 -3" stroke="#a02020" stroke-width="2"/>
+  <rect x="104" y="80" width="8" height="14" rx="2" fill="#a0a4a8"/>
+  <!-- Zzz -->
+  <g fill="none" stroke="#bfe0ff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M58 28 h8 l-8 9 h8"/><path d="M68 16 h6 l-6 7 h6"/><path d="M50 40 h5 l-5 5 h5" stroke-width="1.6"/>
+  </g>
+  `
+);
+
+const CAROLE_WAITER = frame(
+  `<stop offset="0" stop-color="#4a2a2a"/><stop offset="0.55" stop-color="#1c1010"/><stop offset="1" stop-color="#080404"/>`,
+  `
+  <!-- bistro awning stripes -->
+  <g opacity="0.35"><path d="M0 0 h12 v14 h-12 z M24 0 h12 v14 h-12 z M48 0 h12 v14 h-12 z M72 0 h12 v14 h-12 z M96 0 h12 v14 h-12 z" fill="#a01818"/></g>
+  <!-- shirt, waistcoat -->
+  <path d="M12 120 Q16 92 40 86 L80 86 Q104 92 108 120 Z" fill="#141010"/>
+  <path d="M48 86 L60 112 L72 86 Z" fill="#eeeae0"/>
+  <path d="M60 96 L60 120" stroke="#2a2020" stroke-width="1"/>
+  <g fill="#c0a050"><circle cx="54" cy="104" r="1.3"/><circle cx="56" cy="112" r="1.3"/><circle cx="66" cy="104" r="1.3"/><circle cx="64" cy="112" r="1.3"/></g>
+  <!-- bow tie -->
+  <path d="M52 86 L60 90 L68 86 L68 94 L60 90 L52 94 Z" fill="#a01818"/>
+  <circle cx="60" cy="90" r="2" fill="#701010"/>
+  <!-- towel over the arm, and a tray with wine -->
+  <path d="M92 96 L108 92 L112 118 L98 120 Z" fill="#f0ece4"/>
+  <path d="M96 100 l12 -3 M98 108 l12 -3" stroke="#c8c0b0" stroke-width="1"/>
+  <ellipse cx="100" cy="40" rx="18" ry="4" fill="#8a8e92" stroke="#4a4e52"/>
+  <path d="M96 38 L96 24 Q100 18 104 24 L104 38 Z" fill="#5a0a1a" opacity="0.9"/>
+  <path d="M95 24 Q100 14 105 24" stroke="#d8dce0" stroke-width="1" fill="none"/>
+  <path d="M86 38 L86 28 L90 28 L90 38 Z M88 28 L88 18" fill="#3a6a3a" stroke="#1a3a1a"/>
+  <path d="M100 44 L100 84" stroke="#e0b898" stroke-width="5" stroke-linecap="round"/>
   <!-- neck -->
-  <path d="M54 76 L66 76 L66 88 L54 88 Z" fill="#d8c8b8"/>
-  <!-- face -->
-  <path d="M60 30 C47 30 42 42 42 54 C42 68 50 78 60 80 C70 78 78 68 78 54 C78 42 73 30 60 30 Z" fill="#e6d6c6"/>
-  <!-- pointed ears -->
-  <path d="M43 52 L28 40 L44 60 Z M77 52 L92 40 L76 60 Z" fill="#dccab8"/>
-  <!-- wild hair -->
-  <path d="M40 48 C36 30 48 18 60 20 C74 18 86 30 80 48 C78 38 72 34 66 36 C62 30 56 30 52 36 C46 34 42 40 40 48 Z" fill="#2a1a3a"/>
-  <path d="M46 26 l-6 -10 l10 6 M60 20 l0 -12 l6 10 M74 24 l8 -8 l-2 10" stroke="#2a1a3a" stroke-width="4" stroke-linecap="round"/>
-  <!-- eyes, glowing and sly -->
-  <path d="M48 54 q5 -4 10 0 q-5 3 -10 0 z" fill="#0a1a20"/>
-  <path d="M62 54 q5 -4 10 0 q-5 3 -10 0 z" fill="#0a1a20"/>
-  <circle cx="53" cy="54" r="1.6" fill="#8ff8ff"/><circle cx="67" cy="54" r="1.6" fill="#8ff8ff"/>
-  <path d="M47 49 L57 51 M73 49 L63 51" stroke="#2a1a3a" stroke-width="1.6" stroke-linecap="round"/>
-  <!-- freckles and smirk -->
-  <g fill="#b89078"><circle cx="50" cy="61" r="0.7"/><circle cx="53" cy="62" r="0.7"/><circle cx="67" cy="62" r="0.7"/><circle cx="70" cy="61" r="0.7"/></g>
-  <path d="M53 69 Q60 73 68 67" stroke="#5a2a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  <!-- wand -->
-  <path d="M84 112 L100 72" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="101" cy="69" r="7" fill="#8ff8ff" opacity="0.3"/>
-  <path d="M101 62 l2 5 l5 0 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3 l5 0 z" fill="#eaffff"/>
-  <!-- dust motes -->
-  <g fill="#bff4ff"><circle cx="20" cy="20" r="1.2"/><circle cx="96" cy="22" r="1"/><circle cx="108" cy="58" r="1.3"/><circle cx="14" cy="76" r="1"/><circle cx="88" cy="84" r="0.9"/></g>
+  <path d="M53 74 L67 74 L67 88 L53 88 Z" fill="#e8c4a4"/>
+  <!-- face, haughty -->
+  <path d="M60 26 C47 26 42 38 42 50 C42 64 50 76 60 78 C70 76 78 64 78 50 C78 38 73 26 60 26 Z" fill="#f0ccac"/>
+  <!-- hair: neat black bob with a severe parting -->
+  <path d="M40 54 C36 30 48 20 60 20 C74 20 84 30 80 54 L76 56 C78 40 72 32 60 34 C50 32 44 40 44 56 Z" fill="#1a1414"/>
+  <path d="M58 20 L56 34" stroke="#3a3030" stroke-width="1"/>
+  <!-- one raised eyebrow -->
+  <path d="M46 44 Q51 40 56 44" stroke="#1a1414" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M64 46 L74 45" stroke="#1a1414" stroke-width="2" stroke-linecap="round"/>
+  <path d="M47 50 q4 -3 8 0 q-4 2 -8 0 z" fill="#fff"/><circle cx="51" cy="49.5" r="1.4" fill="#3a2a1a"/>
+  <path d="M65 50 q4 -1.5 8 0 q-4 1.5 -8 0 z" fill="#fff"/><circle cx="69" cy="50" r="1.2" fill="#3a2a1a"/>
+  <path d="M64 48.5 l10 0" stroke="#8a6a5a" stroke-width="1"/>
+  <!-- nose in the air, red lips, unimpressed -->
+  <path d="M60 50 L64 60 L58 61 Z" fill="#dcae8c"/>
+  <path d="M53 68 Q60 66 67 68 Q60 70 53 68 Z" fill="#a01828"/>
+  <!-- beauty spot -->
+  <circle cx="70" cy="64" r="1" fill="#2a1a1a"/>
+  <!-- tiny baguette tucked in the waistcoat -->
+  <path d="M20 112 L44 90" stroke="#c88a3a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M26 104 l3 2 M32 99 l3 2 M38 94 l3 2" stroke="#8a5a1a" stroke-width="1.2"/>
+  `
+);
+
+const LIAM_KEBAB = frame(
+  `<stop offset="0" stop-color="#5a3010"/><stop offset="0.55" stop-color="#22120a"/><stop offset="1" stop-color="#0a0604"/>`,
+  `
+  <!-- heat glow from the grill -->
+  <rect x="96" y="0" width="24" height="120" fill="#ff5a10" opacity="0.25"/>
+  <g stroke="#ff8a30" stroke-width="1.5" opacity="0.6"><path d="M100 20 h16 M100 40 h16 M100 60 h16 M100 80 h16 M100 100 h16"/></g>
+  <!-- the spit -->
+  <path d="M60 2 L60 118" stroke="#9ea2a6" stroke-width="4"/>
+  <circle cx="60" cy="4" r="4" fill="#9ea2a6"/>
+  <!-- the meat cone -->
+  <path d="M30 20 Q60 12 90 20 L80 100 Q60 108 40 100 Z" fill="#8a4a24"/>
+  <path d="M30 20 Q60 12 90 20 L88 34 Q60 26 32 34 Z" fill="#a85e30"/>
+  <g stroke="#5a2a10" stroke-width="1.6" fill="none" opacity="0.8">
+    <path d="M33 40 Q60 34 87 40"/><path d="M35 54 Q60 48 85 54"/><path d="M37 68 Q60 62 83 68"/><path d="M39 82 Q60 76 81 82"/><path d="M41 94 Q60 90 79 94"/>
+  </g>
+  <!-- charred, crispy edge on the grill side -->
+  <path d="M80 22 L90 20 L80 100 L74 102 Z" fill="#3a1a08" opacity="0.8"/>
+  <!-- face carved in the meat -->
+  <path d="M42 46 L54 50 M78 46 L66 50" stroke="#2a0e04" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="49" cy="55" rx="5" ry="4" fill="#f0e0c0"/><circle cx="50" cy="56" r="2" fill="#1a0602"/>
+  <ellipse cx="71" cy="55" rx="5" ry="4" fill="#f0e0c0"/><circle cx="70" cy="56" r="2" fill="#1a0602"/>
+  <path d="M46 72 Q60 64 74 72 Q70 82 60 82 Q50 82 46 72 Z" fill="#2a0e04"/>
+  <path d="M48 72 L72 72 L70 75 L50 75 Z" fill="#f0e0c0"/>
+  <!-- garlic sauce and chilli sauce dripping -->
+  <path d="M36 30 q3 10 0 18 q-3 -6 0 -18 z M64 22 q3 8 0 14 q-3 -5 0 -14 z" fill="#f4f0e0"/>
+  <path d="M52 24 q3 10 0 16 q-3 -6 0 -16 z M76 32 q3 10 0 16 q-3 -6 0 -16 z" fill="#c8200c"/>
+  <!-- onion and lettuce bits -->
+  <g fill="#e8e0f0"><path d="M18 100 a6 6 0 1 1 12 0 a4 4 0 1 0 -8 0 z"/></g>
+  <path d="M90 104 q6 -10 14 -4 q-4 8 -14 4 z" fill="#5aa040"/>
+  <!-- pitta at the bottom -->
+  <path d="M10 112 Q60 96 110 112 L110 120 L10 120 Z" fill="#e8c890" stroke="#a88050"/>
+  <!-- the slicer -->
+  <path d="M8 44 L24 30 L30 36 L14 50 Z" fill="#c0c4c8" stroke="#4a4e52"/>
+  <path d="M14 50 L6 60" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/>
+  `
+);
+
+const JACK_WALL = frame(
+  `<stop offset="0" stop-color="#3a3430"/><stop offset="0.55" stop-color="#181412"/><stop offset="1" stop-color="#080605"/>`,
+  `
+  <!-- the wall -->
+  <rect x="8" y="14" width="104" height="106" fill="#7a3a24"/>
+  <g fill="#8e4a30" stroke="#3a2a22" stroke-width="2">
+    ${[0, 1, 2, 3, 4, 5, 6].map((r) => {
+      const y = 14 + r * 15;
+      const off = r % 2 ? -13 : 0;
+      return [0, 1, 2, 3, 4].map((c) => `<rect x="${8 + off + c * 26}" y="${y}" width="26" height="15"/>`).join('');
+    }).join('')}
+  </g>
+  <rect x="0" y="0" width="8" height="120" fill="#181412"/><rect x="112" y="0" width="8" height="120" fill="#181412"/>
+  <!-- darker and lighter bricks for grit -->
+  <g opacity="0.5"><rect x="34" y="29" width="26" height="15" fill="#5a2a18"/><rect x="73" y="74" width="26" height="15" fill="#a86040"/><rect x="21" y="89" width="26" height="15" fill="#5a2a18"/></g>
+  <!-- cracks and moss -->
+  <path d="M90 14 L84 30 L92 40 L86 56" stroke="#1a0e08" stroke-width="2" fill="none"/>
+  <path d="M8 70 q10 -6 18 2 q6 -4 10 2 L36 76 L8 78 Z" fill="#4a6a2a" opacity="0.85"/>
+  <path d="M70 118 q8 -8 18 -2 q6 -4 12 2 Z" fill="#4a6a2a" opacity="0.85"/>
+  <!-- angry face in the bricks -->
+  <path d="M30 46 L52 54 M90 46 L68 54" stroke="#1a0e08" stroke-width="5" stroke-linecap="round"/>
+  <rect x="34" y="56" width="16" height="10" rx="2" fill="#1a0e08"/><rect x="70" y="56" width="16" height="10" rx="2" fill="#1a0e08"/>
+  <circle cx="44" cy="61" r="3" fill="#ffd060"/><circle cx="76" cy="61" r="3" fill="#ffd060"/>
+  <path d="M38 88 L82 88 L78 98 L42 98 Z" fill="#1a0e08"/>
+  <g fill="#c8c0b0"><rect x="44" y="88" width="6" height="5"/><rect x="54" y="88" width="6" height="5"/><rect x="64" y="88" width="6" height="5"/><rect x="72" y="88" width="5" height="5"/></g>
+  <!-- graffiti tag -->
+  <path d="M86 104 q4 -8 8 0 q4 -8 8 0" stroke="#3ac0e0" stroke-width="2" fill="none" opacity="0.8"/>
+  <!-- loose brick at the top -->
+  <rect x="44" y="6" width="22" height="10" fill="#8e4a30" stroke="#3a2a22" stroke-width="2" transform="rotate(-12 55 11)"/>
   `
 );
 
@@ -397,14 +516,20 @@ export const CLASSES = {
   warrior: { label: 'Warrior', verb: 'swings' },
   zombie: { label: 'Zombie', verb: 'lunges' },
   bean: { label: 'Baked bean', verb: 'splatters' },
-  fairy: { label: 'Fairy', verb: 'enchants' },
+  sleeper: { label: 'Sleeper', verb: 'snores' },
+  waiter: { label: 'Waiter', verb: 'serves' },
+  kebab: { label: 'Doner kebab', verb: 'slices' },
+  wall: { label: 'Wall', verb: 'crumbles' },
   soldier: { label: 'Soldier', verb: 'charges' },
 };
 
 export const AVATARS = [
   { id: 'luke-bean', name: 'Luke', cls: 'bean', accent: '#e8873a', svg: LUKE_BEAN },
-  { id: 'josh-fairy', name: 'Josh', cls: 'fairy', accent: '#8ff8ff', svg: JOSH_FAIRY },
+  { id: 'josh-sleeper', name: 'Josh', cls: 'sleeper', accent: '#8a9ae0', svg: JOSH_SLEEPER },
   { id: 'stefan-soldier', name: 'Stefan', cls: 'soldier', accent: '#b8bcc0', svg: STEFAN_SOLDIER },
+  { id: 'carole-waiter', name: 'Carole', cls: 'waiter', accent: '#e04050', svg: CAROLE_WAITER },
+  { id: 'liam-kebab', name: 'Liam', cls: 'kebab', accent: '#e8a040', svg: LIAM_KEBAB },
+  { id: 'jack-wall', name: 'Jack', cls: 'wall', accent: '#c06040', svg: JACK_WALL },
   { id: 'ash-hexer', name: 'The Ash Hexer', cls: 'mage', accent: '#ff7a1a', svg: ASH_HEXER },
   { id: 'bone-oracle', name: 'The Bone Oracle', cls: 'mage', accent: '#7ef0d8', svg: BONE_ORACLE },
   { id: 'grave-knight', name: 'The Grave Knight', cls: 'warrior', accent: '#d0743a', svg: GRAVE_KNIGHT },

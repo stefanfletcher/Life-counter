@@ -160,7 +160,7 @@ export function playAttack(view, attackerAvatarId, amount, onHit, { blood = true
   const startX = -S * 1.1;
   const y = L.y - S / 2;
   const standX = Math.max(4, L.x - L.r * 0.9 - S);
-  const HIT = cls === 'mage' || cls === 'fairy' ? 520 : 560; // ms until the blow lands
+  const HIT = cls === 'mage' || cls === 'sleeper' ? 520 : 560; // ms until the blow lands
   const big = amount >= 5;
 
   // walk on with a bob
@@ -197,7 +197,7 @@ export function playAttack(view, attackerAvatarId, amount, onHit, { blood = true
     crack(ctx);
     shake(ctx, amount);
     if (cls === 'bean') bloodSplash(frame, L.x + rand(-L.r * 0.3, L.r * 0.3), L.y, 0.8 + amount * 0.3, SAUCE);
-    else if (cls !== 'mage' && cls !== 'fairy' && blood) bloodSplash(frame, L.x + rand(-L.r * 0.3, L.r * 0.3), L.y, 0.6 + amount * 0.25);
+    else if (['warrior', 'zombie', 'soldier'].includes(cls) && blood) bloodSplash(frame, L.x + rand(-L.r * 0.3, L.r * 0.3), L.y, 0.6 + amount * 0.25);
     onHit();
   });
 
@@ -227,8 +227,14 @@ function weaponSvg(cls) {
     return `<svg viewBox="0 0 40 40"><path d="M6 36 L32 4 L36 8 L10 38 Z" fill="#9b968e" stroke="#3a3530"/><path d="M4 28 L14 38" stroke="#5a3e28" stroke-width="3"/></svg>`;
   if (cls === 'bean')
     return `<svg viewBox="0 0 40 40"><path d="M8 36 L26 10" stroke="#b8bcc0" stroke-width="3" stroke-linecap="round"/><path d="M24 12 l-2 -9 M27 13 l1 -9 M30 15 l4 -8" stroke="#b8bcc0" stroke-width="2" stroke-linecap="round"/></svg>`;
-  if (cls === 'fairy')
-    return `<svg viewBox="0 0 40 40"><path d="M8 38 L28 10" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="8" r="7" fill="#8ff8ff" opacity=".35"/><path d="M29 2 l2 4 l4 0 l-3 3 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -3 l4 0 z" fill="#eaffff"/></svg>`;
+  if (cls === 'sleeper')
+    return `<svg viewBox="0 0 40 40"><path d="M10 8 h12 l-12 13 h12" stroke="#bfe0ff" stroke-width="3.5" fill="none" stroke-linejoin="round"/><path d="M24 22 h8 l-8 9 h8" stroke="#bfe0ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>`;
+  if (cls === 'waiter')
+    return `<svg viewBox="0 0 40 40"><ellipse cx="22" cy="16" rx="16" ry="4" fill="#a8acb0" stroke="#4a4e52"/><path d="M18 14 V4 q4 -5 8 0 V14 Z" fill="#5a0a1a"/></svg>`;
+  if (cls === 'kebab')
+    return `<svg viewBox="0 0 40 40"><path d="M10 26 L30 6 L36 12 L16 32 Z" fill="#c0c4c8" stroke="#4a4e52"/><path d="M16 32 L6 38" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"/></svg>`;
+  if (cls === 'wall')
+    return `<svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="14" fill="#8e4a30" stroke="#3a2a22" stroke-width="2" transform="rotate(-15 20 19)"/></svg>`;
   if (cls === 'soldier')
     return `<svg viewBox="0 0 40 40"><path d="M6 36 L32 4 L36 8 L10 38 Z" fill="#b8bcc0" stroke="#3a3530"/><path d="M4 28 L14 38" stroke="#8a8e92" stroke-width="3"/><circle cx="6" cy="37" r="2.5" fill="#a8acb0"/></svg>`;
   return `<svg viewBox="0 0 40 40"><path d="M8 34 C10 20 16 14 22 12 L24 4 L26 12 L30 6 L30 14 L36 10 L32 18 C30 26 22 32 8 34 Z" fill="#6e7e58" stroke="#2a3020"/></svg>`;
@@ -578,73 +584,218 @@ const EFFECTS = {
     }
   },
 
-  fairy(ctx) {
-    const { svg, A, L, HIT, handX, handY, amount, h, later } = ctx;
+  sleeper(ctx) {
+    const { svg, A, L, HIT, handX, handY, amount, h, w, later } = ctx;
     const r = L.r;
-    const id = 'fy' + gid++;
-    glowDefs(svg, id, '#eaffff', '#8ff8ff');
-    const star = (x, y, size, color, delay, dur = 500) => {
+    const zz = (x0, y0, x1, y1, size, delay, color = '#bfe0ff') => {
       const g = svgEl('g', {}, svg);
-      const s5 = size;
-      svgEl('circle', { cx: 0, cy: 0, r: s5 * 1.6, fill: `url(#${id})`, opacity: 0.6 }, g);
-      svgEl('path', { d: `M0 ${-s5} L${s5 * 0.25} ${-s5 * 0.25} L${s5} 0 L${s5 * 0.25} ${s5 * 0.25} L0 ${s5} L${-s5 * 0.25} ${s5 * 0.25} L${-s5} 0 L${-s5 * 0.25} ${-s5 * 0.25} Z`, fill: color }, g);
-      A(g, [{ transform: `translate(${x}px, ${y}px) scale(0) rotate(0deg)`, opacity: 1 }, { transform: `translate(${x}px, ${y}px) scale(1) rotate(90deg)`, opacity: 1, offset: 0.4 }, { transform: `translate(${x}px, ${y}px) scale(0.2) rotate(180deg)`, opacity: 0 }], { duration: dur, delay });
+      svgEl('path', { d: `M${-size / 2} ${-size / 2} h${size} l${-size} ${size} h${size}`, stroke: color, 'stroke-width': Math.max(2, size / 6), fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+      A(g, [
+        { transform: `translate(${x0}px, ${y0}px) rotate(-20deg) scale(0.4)`, opacity: 0 },
+        { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 20}px) rotate(10deg) scale(1)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${x1}px, ${y1}px) rotate(-10deg) scale(1.1)`, opacity: 1 },
+      ], { duration: 300, delay, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: delay + 300 });
     };
     if (amount === 1) {
-      // pixie dust sprinkled on the number
-      for (let k = 0; k < 14; k++) star(L.x + rand(-r * 0.8, r * 0.8), L.y + rand(-r * 0.7, r * 0.5), rand(3, 6), '#eaffff', HIT - 200 + k * 20);
+      zz(handX, handY - 30, L.x, L.y, r * 0.45, HIT - 300);
+      later(HIT, () => impact(ctx, L.x, L.y, 0, r * 0.4));
     } else if (amount === 2) {
-      // wand bolt
+      // pillow lobbed with a yawn
       const g = svgEl('g', {}, svg);
-      svgEl('circle', { cx: 0, cy: 0, r: 16, fill: `url(#${id})` }, g);
-      svgEl('circle', { cx: 0, cy: 0, r: 5, fill: '#fff' }, g);
-      A(g, [{ transform: `translate(${handX}px, ${handY - 24}px)` }, { transform: `translate(${L.x}px, ${L.y}px)` }], { duration: 200, delay: HIT - 200, easing: 'ease-in' });
-      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: HIT });
-      ring(ctx, L.x, L.y, '#8ff8ff', HIT, r);
-      sparks(ctx, L.x, L.y, '#eaffff', 18, HIT, 1.5);
+      svgEl('path', { d: `M${-r * 0.6} ${-r * 0.35} Q0 ${-r * 0.5} ${r * 0.6} ${-r * 0.35} Q${r * 0.7} 0 ${r * 0.6} ${r * 0.35} Q0 ${r * 0.5} ${-r * 0.6} ${r * 0.35} Q${-r * 0.7} 0 ${-r * 0.6} ${-r * 0.35} Z`, fill: '#d8d4e0', stroke: '#8a86a0', 'stroke-width': 2 }, g);
+      A(g, [
+        { transform: `translate(${handX}px, ${handY - 20}px) rotate(0deg) scale(0.5)` },
+        { transform: `translate(${(handX + L.x) / 2}px, ${L.y - r}px) rotate(180deg) scale(0.9)`, offset: 0.5 },
+        { transform: `translate(${L.x}px, ${L.y}px) rotate(340deg) scale(1.15, 0.8)` },
+      ], { duration: 300, delay: HIT - 300, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: HIT + 80 });
+      later(HIT, () => {
+        for (let k = 0; k < 10; k++) {
+          const f = svgEl('ellipse', { cx: L.x, cy: L.y, rx: 4, ry: 2, fill: '#f4f0f8' }, svg);
+          const a = rand(0, Math.PI * 2);
+          A(f, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r + 30}px) rotate(${rand(-180, 180)}deg)`, opacity: 0 }], { duration: 800, easing: 'ease-out' });
+        }
+      });
     } else if (amount === 3) {
-      // a swarm of angry motes
-      for (let k = 0; k < 10; k++) {
-        const g = svgEl('circle', { cx: 0, cy: 0, r: 4, fill: k % 2 ? '#8ff8ff' : '#e0d0ff' }, svg);
-        const a = rand(0, Math.PI * 2);
-        A(g, [
-          { transform: `translate(${handX}px, ${handY - 20}px)` },
-          { transform: `translate(${L.x + Math.cos(a) * r}px, ${L.y + Math.sin(a) * r * 0.7}px)`, offset: 0.6 },
-          { transform: `translate(${L.x + rand(-8, 8)}px, ${L.y + rand(-8, 8)}px)` },
-        ], { duration: 360, delay: HIT - 360 + k * 10, easing: 'ease-in-out' });
-        A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: HIT + 10 });
-      }
-      flash(ctx, '#bff4ff', HIT);
-      sparks(ctx, L.x, L.y, '#eaffff', 24, HIT, 2);
+      for (let k = 0; k < 7; k++) zz(handX, handY - 30, L.x + rand(-r * 0.6, r * 0.6), L.y + rand(-r * 0.5, r * 0.5), r * rand(0.25, 0.45), HIT - 340 + k * 30);
+      later(HIT, () => shake(ctx, 3));
     } else if (amount === 4) {
-      // thorny vines wrap and squeeze
-      for (let k = 0; k < 5; k++) {
-        const fromLeft = k % 2 === 0;
-        const sx = fromLeft ? L.x - r * 1.5 : L.x + r * 1.5;
-        const tx = L.x + rand(-r * 0.5, r * 0.5);
-        const ty = L.y + rand(-r * 0.4, r * 0.4);
-        const d = `M${sx} ${h + 10} C ${sx} ${L.y}, ${fromLeft ? tx - r : tx + r} ${ty - r}, ${tx} ${ty} S ${tx + (fromLeft ? 20 : -20)} ${ty + 20}, ${tx} ${ty + 10}`;
-        const vine = svgEl('path', { d, stroke: '#2a5a2a', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': 100 }, svg);
-        const thorns = svgEl('path', { d, stroke: '#9ad08a', 'stroke-width': 4, fill: 'none', pathLength: 100, 'stroke-dasharray': '1 6' }, svg);
-        A(vine, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: 330, delay: HIT - 330 + k * 25, easing: 'ease-out' });
-        A(thorns, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: HIT - 100 });
-        [vine, thorns].forEach((el) => A(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: HIT + 280 }));
-      }
-      A(ctx.view.lifeNum, [{ transform: 'scale(1,1)' }, { transform: 'scale(0.7,0.6)' }, { transform: 'scale(1.06,1.06)' }, { transform: 'scale(1,1)' }], { duration: 650, delay: HIT - 100, fill: 'none' });
-      later(HIT, () => ctx.blood && bloodSplash(ctx.view.frame, L.x, L.y, 1));
+      // alarm clock, flung and ringing
+      const g = svgEl('g', {}, svg);
+      const c = r * 0.45;
+      svgEl('circle', { cx: -c * 0.7, cy: -c * 0.9, r: c * 0.35, fill: '#c0c4c8', stroke: '#3a3a3e', 'stroke-width': 2 }, g);
+      svgEl('circle', { cx: c * 0.7, cy: -c * 0.9, r: c * 0.35, fill: '#c0c4c8', stroke: '#3a3a3e', 'stroke-width': 2 }, g);
+      svgEl('circle', { cx: 0, cy: 0, r: c, fill: '#c02020', stroke: '#3a0a0a', 'stroke-width': 3 }, g);
+      svgEl('circle', { cx: 0, cy: 0, r: c * 0.78, fill: '#f4f0e0' }, g);
+      svgEl('path', { d: `M0 0 L0 ${-c * 0.6} M0 0 L${c * 0.45} ${c * 0.1}`, stroke: '#1a1a1a', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+      A(g, [
+        { transform: `translate(${handX}px, ${handY - 20}px) rotate(-30deg)` },
+        { transform: `translate(${L.x}px, ${L.y}px) rotate(20deg)`, offset: 0.4 },
+        { transform: `translate(${L.x - 6}px, ${L.y}px) rotate(-14deg)`, offset: 0.5 },
+        { transform: `translate(${L.x + 6}px, ${L.y}px) rotate(14deg)`, offset: 0.6 },
+        { transform: `translate(${L.x - 6}px, ${L.y}px) rotate(-14deg)`, offset: 0.7 },
+        { transform: `translate(${L.x}px, ${L.y}px) rotate(0deg)`, opacity: 1, offset: 0.85 },
+        { transform: `translate(${L.x}px, ${L.y + r}px) rotate(40deg)`, opacity: 0 },
+      ], { duration: 750, delay: HIT - 300 });
+      for (let k = 0; k < 3; k++) ring(ctx, L.x, L.y, '#ffd060', HIT + k * 110, r * 1.1);
     } else {
-      // starfall: a moonbeam and falling stars
-      const beam = svgEl('rect', { x: L.x - r * 0.75, y: -20, width: r * 1.5, height: h + 40, fill: `url(#${id})`, opacity: 0 }, svg);
-      A(beam, [{ opacity: 0 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0.7, offset: 0.7 }, { opacity: 0 }], { duration: 850, delay: HIT - 150 });
-      for (let k = 0; k < 10; k++) {
-        const g = svgEl('path', { d: 'M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2 Z', fill: '#fff' }, svg);
-        const x = L.x + rand(-r, r);
-        A(g, [{ transform: `translate(${x}px, -20px)` }, { transform: `translate(${x + rand(-10, 10)}px, ${L.y + rand(-10, 10)}px)` }], { duration: 300, delay: HIT - 300 + k * 25, easing: 'ease-in' });
-        A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: HIT + k * 25 });
+      // an almighty snore: shockwaves, then the duvet smothers the number
+      for (let k = 0; k < 4; k++) ring(ctx, L.x, L.y, '#bfe0ff', HIT - 300 + k * 90, r * (1 + k * 0.4));
+      for (let k = 0; k < 6; k++) zz(handX, handY - 30, rand(0, w), rand(0, h * 0.4), r * 0.4, HIT - 300 + k * 40);
+      const duvet = svgEl('path', { d: `M${L.x - r * 1.5} ${L.y - r * 0.8} Q${L.x} ${L.y - r * 1.1} ${L.x + r * 1.5} ${L.y - r * 0.8} L${L.x + r * 1.6} ${L.y + r * 0.9} Q${L.x} ${L.y + r * 1.2} ${L.x - r * 1.6} ${L.y + r * 0.9} Z`, fill: '#6a3a5a', stroke: '#4a2440', 'stroke-width': 3 }, svg);
+      A(duvet, [{ transform: `translateY(${-h}px)`, opacity: 1 }, { transform: 'translateY(0)', opacity: 1, offset: 0.35 }, { transform: 'translateY(0) scaleY(0.96)', opacity: 1, offset: 0.7 }, { transform: 'translateY(0)', opacity: 0 }], { duration: 900, delay: HIT - 150, easing: 'ease-in' });
+      splitNumber(ctx, 2, HIT + 150);
+    }
+  },
+
+  waiter(ctx) {
+    const { svg, A, L, HIT, handX, handY, amount, h, later } = ctx;
+    const r = L.r;
+    const plate = (x0, y0, x1, y1, delay) => {
+      const g = svgEl('g', {}, svg);
+      svgEl('ellipse', { cx: 0, cy: 0, rx: r * 0.32, ry: r * 0.12, fill: '#f4f2ec', stroke: '#9a9a96', 'stroke-width': 1.5 }, g);
+      svgEl('ellipse', { cx: 0, cy: 0, rx: r * 0.2, ry: r * 0.07, fill: 'none', stroke: '#c8c4bc' }, g);
+      A(g, [{ transform: `translate(${x0}px, ${y0}px) rotate(0deg)` }, { transform: `translate(${x1}px, ${y1}px) rotate(720deg)` }], { duration: 260, delay, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 60, delay: delay + 260 });
+      later(delay + 260, () => shards(ctx, x1, y1, '#f4f2ec', 10));
+    };
+    if (amount === 1) {
+      // a flick of the napkin
+      const p = svgEl('path', { d: `M${handX} ${handY} Q ${(handX + L.x) / 2} ${L.y - r * 0.8} ${L.x + r * 0.3} ${L.y}`, stroke: '#f0ece4', 'stroke-width': 10, fill: 'none', 'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': 100 }, svg);
+      A(p, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }, { strokeDashoffset: -100 }], { duration: 300, delay: HIT - 150, easing: 'ease-out' });
+      later(HIT, () => impact(ctx, L.x + r * 0.3, L.y, 0, r * 0.35));
+    } else if (amount === 2) {
+      // a baguette, thrown like a javelin
+      const g = svgEl('g', {}, svg);
+      svgEl('path', { d: `M${-r * 0.7} 0 L${r * 0.7} 0`, stroke: '#c88a3a', 'stroke-width': r * 0.22, 'stroke-linecap': 'round' }, g);
+      svgEl('path', { d: `M${-r * 0.4} -3 l6 6 M${-r * 0.1} -3 l6 6 M${r * 0.2} -3 l6 6`, stroke: '#8a5a1a', 'stroke-width': 2 }, g);
+      A(g, [{ transform: `translate(${handX}px, ${handY}px) rotate(-30deg)` }, { transform: `translate(${L.x}px, ${L.y}px) rotate(15deg)` }], { duration: 220, delay: HIT - 220, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: HIT + 100 });
+      later(HIT, () => shards(ctx, L.x, L.y, '#e8c890', 14));
+    } else if (amount === 3) {
+      for (let k = 0; k < 3; k++) plate(handX, handY - 20, L.x + (k - 1) * r * 0.5, L.y + rand(-10, 10), HIT - 260 + k * 60);
+    } else if (amount === 4) {
+      // the tray comes down, edge first
+      const g = svgEl('g', {}, svg);
+      svgEl('ellipse', { cx: 0, cy: 0, rx: r * 1.1, ry: r * 0.25, fill: '#a8acb0', stroke: '#4a4e52', 'stroke-width': 3 }, g);
+      A(g, [
+        { transform: `translate(${L.x}px, ${-r}px) rotate(-60deg)` },
+        { transform: `translate(${L.x}px, ${L.y}px) rotate(0deg)`, offset: 0.45 },
+        { transform: `translate(${L.x}px, ${L.y}px) rotate(6deg)`, offset: 0.7 },
+        { transform: `translate(${L.x + r}px, ${h + r}px) rotate(70deg)`, opacity: 0 },
+      ], { duration: 700, delay: HIT - 320, easing: 'ease-in' });
+      later(HIT, () => {
+        impact(ctx, L.x, L.y, 0, r * 0.9);
+        shards(ctx, L.x, L.y, '#5a0a1a', 12);
+        ctx.blood && bloodSplash(ctx.view.frame, L.x, L.y, 1.4, { palette: ['#5a0a1a', '#7a1028', '#3a0612'], core: '#4a0814' });
+      });
+    } else {
+      // champagne: the cork, the spray, then the bill
+      const cork = svgEl('rect', { x: -5, y: -7, width: 10, height: 14, rx: 3, fill: '#c89a5a' }, svg);
+      A(cork, [{ transform: `translate(${handX}px, ${handY - 30}px)` }, { transform: `translate(${L.x}px, ${L.y}px) rotate(540deg)` }], { duration: 180, delay: HIT - 180, easing: 'ease-in' });
+      A(cork, [{ opacity: 1 }, { opacity: 0 }], { duration: 80, delay: HIT });
+      for (let k = 0; k < 24; k++) {
+        const c = svgEl('circle', { cx: handX, cy: handY - 30, r: rand(2, 4), fill: '#f8e8a0', opacity: 0.9 }, svg);
+        A(c, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${L.x - handX + rand(-r, r)}px, ${L.y - handY + 30 + rand(-r, r)}px)`, opacity: 0 }], { duration: 450, delay: HIT - 100 + k * 10, easing: 'ease-out' });
       }
-      flash(ctx, '#eaffff', HIT);
-      sparks(ctx, L.x, L.y, '#eaffff', 30, HIT, 3);
-      splitNumber(ctx, 2, HIT);
+      const bill = svgEl('g', {}, svg);
+      svgEl('rect', { x: -r * 0.5, y: -r * 0.75, width: r, height: r * 1.5, fill: '#f8f4e8', stroke: '#8a8070' }, bill);
+      svgEl('path', { d: `M${-r * 0.35} ${-r * 0.45} h${r * 0.7} M${-r * 0.35} ${-r * 0.2} h${r * 0.5} M${-r * 0.35} ${r * 0.05} h${r * 0.6} M${-r * 0.35} ${r * 0.45} h${r * 0.7}`, stroke: '#3a3a3a', 'stroke-width': 2 }, bill);
+      A(bill, [{ transform: `translate(${L.x}px, ${-r * 2}px) rotate(-20deg)`, opacity: 1 }, { transform: `translate(${L.x + r * 0.6}px, ${L.y}px) rotate(12deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${L.x + r * 0.7}px, ${L.y + r * 0.3}px) rotate(18deg)`, opacity: 0 }], { duration: 900, delay: HIT - 50, easing: 'ease-out' });
+      flash(ctx, '#fff6d0', HIT);
+      splitNumber(ctx, 4, HIT);
+    }
+  },
+
+  kebab(ctx) {
+    const { svg, A, L, HIT, handX, handY, amount, h, w, later } = ctx;
+    const r = L.r;
+    const sauce = { palette: ['#c8200c', '#e04020', '#a01808'], core: '#a01808' };
+    const garlic = { palette: ['#f4f0e0', '#e8e2cc', '#fffaf0'], core: '#e8e2cc' };
+    const lob = (x1, y1, delay, draw) => {
+      const g = svgEl('g', {}, svg);
+      draw(g);
+      A(g, [{ transform: `translate(${handX}px, ${handY - 20}px) rotate(0deg)` }, { transform: `translate(${(handX + x1) / 2}px, ${Math.min(handY, y1) - 40}px) rotate(200deg)`, offset: 0.5 }, { transform: `translate(${x1}px, ${y1}px) rotate(400deg)` }], { duration: 240, delay, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: delay + 240 });
+    };
+    if (amount === 1) {
+      lob(L.x, L.y, HIT - 240, (g) => svgEl('path', { d: 'M-4 -10 Q6 -4 2 10 Q-6 0 -4 -10 Z', fill: '#d02010' }, g));
+      later(HIT, () => bloodSplash(ctx.view.frame, L.x, L.y, 0.9, sauce));
+    } else if (amount === 2) {
+      for (let k = 0; k < 4; k++) lob(L.x + rand(-r * 0.5, r * 0.5), L.y + rand(-r * 0.3, r * 0.3), HIT - 240 + k * 30, (g) => svgEl('circle', { cx: 0, cy: 0, r: r * 0.18, fill: 'none', stroke: '#ece4f4', 'stroke-width': 4 }, g));
+      later(HIT, () => impact(ctx, L.x, L.y, 0, r * 0.5));
+    } else if (amount === 3) {
+      // the slicer: three quick cuts, meat shavings flying
+      for (let k = 0; k < 3; k++) slashLine(ctx, L.x - r * 1.1, L.y - r * 0.6 + k * r * 0.6, L.x + r * 1.1, L.y - r * 0.8 + k * r * 0.6, HIT - 120 + k * 70, 5, '#e8eaee');
+      later(HIT, () => shards(ctx, L.x, L.y, '#8a4a24', 18));
+    } else if (amount === 4) {
+      // skewered on the spit
+      const g = svgEl('g', {}, svg);
+      svgEl('path', { d: `M${-r * 2} 0 L${r * 1.2} 0`, stroke: '#a8acb0', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+      svgEl('path', { d: `M${r * 1.2} -8 L${r * 1.5} 0 L${r * 1.2} 8 Z`, fill: '#a8acb0' }, g);
+      A(g, [{ transform: `translate(${-r * 2}px, ${L.y}px)` }, { transform: `translate(${L.x}px, ${L.y}px)`, offset: 0.4 }, { transform: `translate(${L.x}px, ${L.y}px)`, offset: 0.75 }, { transform: `translate(${-r * 2}px, ${L.y}px)` }], { duration: 750, delay: HIT - 300, easing: 'ease-in-out' });
+      later(HIT, () => {
+        bloodSplash(ctx.view.frame, L.x + r * 0.3, L.y, 1.4, sauce);
+        ctx.blood && bloodSplash(ctx.view.frame, L.x - r * 0.3, L.y, 1.2);
+      });
+    } else {
+      // the whole cone spins up and sprays everything
+      for (let k = 0; k < 30; k++) {
+        const garlicBit = k % 3 === 0;
+        const c = svgEl('rect', { x: -5, y: -2, width: 10, height: 4, rx: 2, fill: garlicBit ? '#f4f0e0' : k % 3 === 1 ? '#8a4a24' : '#c8200c' }, svg);
+        const ang = rand(0, Math.PI * 2);
+        A(c, [{ transform: `translate(${handX}px, ${handY}px)`, opacity: 1 }, { transform: `translate(${L.x + Math.cos(ang) * r * rand(0.2, 1.4)}px, ${L.y + Math.sin(ang) * r * rand(0.2, 1)}px) rotate(${rand(0, 720)}deg)`, opacity: 1, offset: 0.7 }, { transform: `translate(${L.x + Math.cos(ang) * r * 1.6}px, ${L.y + Math.sin(ang) * r * 1.2 + 30}px)`, opacity: 0 }], { duration: 700, delay: HIT - 260 + k * 8, easing: 'ease-out' });
+      }
+      later(HIT, () => {
+        bloodSplash(ctx.view.frame, L.x - r * 0.4, L.y, 1.8, sauce);
+        bloodSplash(ctx.view.frame, L.x + r * 0.4, L.y, 1.6, garlic);
+      });
+      splitNumber(ctx, 4, HIT);
+    }
+  },
+
+  wall(ctx) {
+    const { svg, A, L, HIT, amount, h, w, later } = ctx;
+    const r = L.r;
+    const brick = (x, y, delay, size = 1) => {
+      const g = svgEl('g', {}, svg);
+      svgEl('rect', { x: -r * 0.32 * size, y: -r * 0.16 * size, width: r * 0.64 * size, height: r * 0.32 * size, fill: '#8e4a30', stroke: '#3a2a22', 'stroke-width': 2 }, g);
+      A(g, [{ transform: `translate(${x + rand(-20, 20)}px, ${-r}px) rotate(${rand(-40, 40)}deg)` }, { transform: `translate(${x}px, ${y}px) rotate(${rand(-15, 15)}deg)` }], { duration: 260, delay, easing: 'ease-in' });
+      A(g, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 500, delay: delay + 260 });
+      later(delay + 260, () => shards(ctx, x, y, '#a86040', 6));
+    };
+    if (amount === 1) brick(L.x, L.y, HIT - 260);
+    else if (amount === 2) {
+      brick(L.x - r * 0.3, L.y - r * 0.1, HIT - 260);
+      brick(L.x + r * 0.3, L.y + r * 0.1, HIT - 180);
+    } else if (amount === 3) {
+      for (let k = 0; k < 6; k++) brick(L.x + rand(-r * 0.8, r * 0.8), L.y + rand(-r * 0.5, r * 0.5), HIT - 300 + k * 40, 0.8);
+      later(HIT, () => shake(ctx, 4));
+    } else if (amount === 4) {
+      // a slab of wall topples onto the number
+      const g = svgEl('g', {}, svg);
+      const sw = r * 2.2;
+      const sh = r * 1.6;
+      svgEl('rect', { x: -sw / 2, y: -sh, width: sw, height: sh, fill: '#7a3a24', stroke: '#3a2a22', 'stroke-width': 3 }, g);
+      for (let row = 0; row < 4; row++) svgEl('path', { d: `M${-sw / 2} ${-sh + (row + 1) * (sh / 4)} h${sw}`, stroke: '#3a2a22', 'stroke-width': 2 }, g);
+      A(g, [
+        { transform: `translate(${L.x}px, ${L.y + sh / 2}px) rotate(-90deg)`, opacity: 0 },
+        { transform: `translate(${L.x}px, ${L.y + sh / 2}px) rotate(-60deg)`, opacity: 1, offset: 0.2 },
+        { transform: `translate(${L.x}px, ${L.y + sh / 2}px) rotate(0deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${L.x}px, ${L.y + sh / 2}px) rotate(0deg)`, opacity: 0 },
+      ], { duration: 800, delay: HIT - 440, easing: 'ease-in' });
+      later(HIT, () => {
+        shards(ctx, L.x, L.y, '#a86040', 20);
+        dust(ctx, L.x, L.y + r * 0.6, r);
+      });
+    } else {
+      // the whole wall comes down
+      const cols = 6;
+      for (let k = 0; k < 18; k++) brick((k % cols + 0.5) * (w / cols), L.y + rand(-r * 0.6, r * 0.8), HIT - 320 + k * 18, 1.1);
+      later(HIT, () => dust(ctx, L.x, L.y + r * 0.5, r * 1.6));
+      flash(ctx, '#3a2a22', HIT);
+      splitNumber(ctx, 4, HIT);
     }
   },
 
@@ -692,6 +843,22 @@ const EFFECTS = {
     }
   },
 };
+
+function shards(ctx, x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI * 2);
+    const d = rand(15, 50);
+    const p = svgEl('path', { d: `M${x} ${y} l${rand(3, 7)} ${rand(-3, 3)} l${rand(-3, 3)} ${rand(3, 7)} z`, fill: color }, ctx.svg);
+    ctx.A(p, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 20}px) rotate(${rand(-200, 200)}deg)`, opacity: 0 }], { duration: rand(400, 700), easing: 'ease-out' });
+  }
+}
+
+function dust(ctx, x, y, r) {
+  for (let i = 0; i < 8; i++) {
+    const c = svgEl('circle', { cx: x + rand(-r, r), cy: y, r: r * rand(0.25, 0.45), fill: '#6a5a4a', opacity: 0.5 }, ctx.svg);
+    ctx.A(c, [{ transform: 'translateY(0) scale(0.5)', opacity: 0.6 }, { transform: `translateY(${-rand(10, 30)}px) scale(1.3)`, opacity: 0 }], { duration: 800, easing: 'ease-out' });
+  }
+}
 
 function ring(ctx, x, y, color, delay, r) {
   const c = svgEl('circle', { cx: x, cy: y, r, fill: 'none', stroke: color, 'stroke-width': 4 }, ctx.svg);
