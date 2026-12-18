@@ -100,7 +100,7 @@ them.
 ## Updating
 
 The app keeps an offline copy of itself. After changing any file, raise
-`VERSION` in `sw.js` (for example `wlia-v2`) so phones pick up the new version.
+`VERSION` in `sw.js` (for example `wlia-v4`) so phones pick up the new version.
 They switch over the next time the app is opened with a connection, after it has
 been closed once.
 
