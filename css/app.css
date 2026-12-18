@@ -144,7 +144,7 @@ img { -webkit-user-drag: none; user-drag: none; }
   filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 16px rgba(255,80,10,.45));
   animation: flicker 4s ease-in-out infinite;
 }
-.gold-text, h2.section, .topbar h2, .modal h3, .go-winner b, .life, .dice-result, .lb-wins {
+.gold-text, h2.section, .topbar h2, .modal h3, .go-winner b, .orb-num, .dice-result, .lb-wins {
   background: linear-gradient(180deg, #fff1c4 0%, #e8c470 30%, #a2762c 55%, #6a4614 70%, #d8aa58 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   text-shadow: none;
@@ -379,14 +379,72 @@ h2.section { font-family: var(--deco); font-size: 1.4rem; color: var(--gold-hi);
 .tap.minus:active { background: radial-gradient(circle, rgba(200,20,10,.18), transparent 70%); }
 .tap.plus:active { background: radial-gradient(circle, rgba(255,160,60,.12), transparent 70%); }
 .life {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
-  font-weight: 800; font-size: min(52cqh, 34cqw); line-height: 1; color: #f3e2b8;
-  background-size: 100% 1em; background-position: center; background-repeat: no-repeat;
-  font-variant-numeric: lining-nums tabular-nums;
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  --orb: min(56cqh, 46cqw);
+  --fill: 1;
 }
-.life.low {
-  background-image: linear-gradient(180deg, #ffb08a 0%, #ff4a2a 35%, #a00c10 65%, #ff6a3a 100%);
-  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 18px rgba(255,20,0,.8)); animation: throb 1.6s ease-in-out infinite; }
+.life > * { grid-area: 1 / 1; }
+
+/* Diablo-style health orb: red liquid that drains as life is lost */
+.orb {
+  position: relative; width: var(--orb); height: var(--orb); border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #1e0606, #080202 70%);
+  box-shadow:
+    0 0 0 2px #000, 0 0 0 calc(var(--orb) * .035) var(--gold-lo), 0 0 0 calc(var(--orb) * .035 + 1px) var(--gold),
+    0 0 0 calc(var(--orb) * .035 + 3px) #000, 0 0 calc(var(--orb) * .25) rgba(200,20,10,.35);
+  transition: box-shadow .4s;
+}
+.orb-liquid {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255,120,80,.35), transparent 45%),
+    radial-gradient(circle at 50% 75%, #ff2a1a 0%, #b00c0c 35%, #5a0204 75%, #2a0002 100%);
+}
+.orb-liquid::after { /* rising bubbles */
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 80%, rgba(255,190,160,.5) 0 1.5%, transparent 2%),
+    radial-gradient(circle at 62% 90%, rgba(255,190,160,.4) 0 1%, transparent 1.5%),
+    radial-gradient(circle at 45% 70%, rgba(255,190,160,.35) 0 1.2%, transparent 1.7%);
+  animation: bubbles 3.5s linear infinite;
+}
+/* the empty part of the orb, whose bottom edge is the liquid's wavy surface */
+.orb-surface {
+  position: absolute; left: -150%; top: calc(-400% + 4%); width: 400%; height: 400%;
+  transform: translateY(calc((1 - var(--fill)) * 25%));
+  transition: transform .7s cubic-bezier(.3, 1.3, .5, 1);
+}
+.orb-mask {
+  position: absolute; inset: 0; border-radius: 47%;
+  background: radial-gradient(circle at 50% 97%, #2a0808, #0c0303 12%);
+  animation: wave 7s linear infinite;
+}
+.orb-mask.back { inset: .6% 0 -.6%; border-radius: 45%; background: rgba(255,60,30,.22); animation-duration: 11s; animation-direction: reverse; z-index: -1; }
+.orb-glass {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(ellipse 55% 32% at 42% 20%, rgba(255,255,255,.32), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(0,0,0,.55) 100%);
+  box-shadow: inset 0 calc(var(--orb) * -.06) calc(var(--orb) * .1) rgba(0,0,0,.55);
+}
+.orb-num {
+  position: relative; z-index: 1;
+  font-weight: 800; font-size: calc(var(--orb) * .44); line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  background-size: 100% 1em; background-position: center; background-repeat: no-repeat;
+}
+.orb-num.long { font-size: calc(var(--orb) * .32); }
+.life.low .orb-num {
+  background-image: linear-gradient(180deg, #fff2d0 0%, #ffd0a0 35%, #ff7a4a 65%, #ffe0b0 100%);
+  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 14px rgba(255,20,0,.9)); animation: throb 1.6s ease-in-out infinite;
+}
+.life.low .orb { box-shadow:
+    0 0 0 2px #000, 0 0 0 calc(var(--orb) * .035) var(--gold-lo), 0 0 0 calc(var(--orb) * .035 + 1px) var(--gold),
+    0 0 0 calc(var(--orb) * .035 + 3px) #000, 0 0 calc(var(--orb) * .3) rgba(255,0,0,.6); }
+.life.empty .orb-liquid::after { animation: none; opacity: 0; }
+.life.over .orb { box-shadow:
+    0 0 0 2px #000, 0 0 0 calc(var(--orb) * .035) var(--gold-lo), 0 0 0 calc(var(--orb) * .035 + 1px) var(--gold-hi),
+    0 0 0 calc(var(--orb) * .035 + 3px) #000, 0 0 calc(var(--orb) * .3) rgba(255,180,60,.6); }
 .life-piece { z-index: 3; }
 .delta {
   position: absolute; left: 50%; top: 6%; transform: translateX(-50%); pointer-events: none;
@@ -488,6 +546,8 @@ h2.section { font-family: var(--deco); font-size: 1.4rem; color: var(--gold-hi);
 @keyframes smoulder { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
 @keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: .94; } 50% { opacity: 1; } 72% { opacity: .97; } }
 @keyframes crest { 0%, 100% { box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--gold-lo), 0 0 0 6px var(--gold), 0 0 34px rgba(255,70,10,.35); } 50% { box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--gold-lo), 0 0 0 6px var(--gold), 0 0 50px rgba(255,70,10,.6); } }
+@keyframes wave { to { transform: rotate(360deg); } }
+@keyframes bubbles { from { transform: translateY(20%); opacity: 1; } to { transform: translateY(-70%); opacity: 0; } }
 @keyframes throb { 0%, 100% { opacity: 1; } 50% { opacity: .82; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } }
@@ -524,5 +584,5 @@ h2.section { font-family: var(--deco); font-size: 1.4rem; color: var(--gold-hi);
 .go-row.w img { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before, body::after, .title, .home-crest, .btn.primary, .life.low, .go-winner img { animation: none; }
+  body::before, body::after, .title, .home-crest, .btn.primary, .life.low .orb-num, .go-winner img, .orb-mask, .orb-liquid::after { animation: none; }
 }

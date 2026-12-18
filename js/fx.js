@@ -290,7 +290,9 @@ function slashLine(ctx, x1, y1, x2, y2, delay, width = 6, color = '#fff') {
 function splitNumber(ctx, pieces, delay) {
   const { view, A, extra, later } = ctx;
   later(delay, () => {
-    const text = view.lifeNum.textContent;
+    const orb = view.lifeNum.innerHTML;
+    const fill = view.lifeNum.style.getPropertyValue('--fill');
+    const cls = view.lifeNum.className;
     const clips =
       pieces === 2
         ? [['inset(0 50% 0 0)', -1, 0], ['inset(0 0 0 50%)', 1, 0]]
@@ -299,8 +301,9 @@ function splitNumber(ctx, pieces, delay) {
     const d = ctx.L.r * 0.5;
     clips.forEach(([clip, sx, sy]) => {
       const el = document.createElement('div');
-      el.className = 'life life-piece';
-      el.textContent = text;
+      el.className = cls + ' life-piece';
+      el.innerHTML = orb;
+      el.style.setProperty('--fill', fill);
       el.style.clipPath = clip;
       view.lifeZone.appendChild(el);
       extra.push(el);
