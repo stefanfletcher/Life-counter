@@ -329,6 +329,23 @@ const sfx = {
     [196, 247, 294, 392].forEach((f, i) => tone(t + i * 0.12, { type: 'triangle', freq: f, d: 0.9, peak: 0.18 }));
     sfx.boom(t + 0.5, 2);
   },
+  // a Diablo-style potion: cork pop from the bottle, then the liquid glugging as the orb changes
+  potion(t, n = 1) {
+    const k = Math.min(1, 0.6 + n * 0.1);
+    // pop: a sharp click with a quick pitch drop, ringing in the bottle's neck
+    noiseHit(t, { type: 'bandpass', freq: 2600, q: 1.5, a: 0.001, d: 0.025, peak: 0.5 * k });
+    tone(t, { type: 'sine', freq: 1400, to: 420, a: 0.001, d: 0.05, peak: 0.6 * k });
+    noiseHit(t + 0.004, { type: 'bandpass', freq: 520, q: 24, a: 0.002, d: 0.12, peak: 0.45 * k });
+    tone(t + 0.004, { type: 'sine', freq: 560, to: 500, a: 0.002, d: 0.14, peak: 0.12 * k });
+    // glugs: rising bubbles, more for a bigger change
+    const glugs = 2 + Math.min(3, Math.floor(n / 2));
+    for (let i = 0; i < glugs; i++) {
+      const g = t + 0.16 + i * (0.085 + Math.random() * 0.03);
+      const base = 220 + Math.random() * 80 - i * 10;
+      tone(g, { type: 'sine', freq: base, to: base * 2.4, a: 0.004, d: 0.05, peak: 0.32 * k });
+      noiseHit(g, { type: 'bandpass', freq: base * 2, sweepTo: base * 4, q: 14, a: 0.004, d: 0.05, peak: 0.12 * k });
+    }
+  },
   fall(t) {
     tone(t, { type: 'sawtooth', freq: 200, to: 40, d: 0.9, peak: 0.2, lp: 600 });
   },
@@ -413,4 +430,5 @@ export function attackSound(cls, amount, hitDelay) {
 export const bloodSound = () => play((t) => sfx.squelch(t));
 export const heartSound = () => play((t) => sfx.heart(t));
 export const victorySound = () => play((t) => sfx.victory(t));
+export const potionSound = (amount = 1) => play((t) => sfx.potion(t, amount));
 export const fallSound = () => play((t) => sfx.fall(t));

@@ -10,7 +10,9 @@ players, wins and game history stay on the phone.
 ## What it does
 
 - **Life:** everyone starts at 40. Tap the left half of your panel to lose 1
-  life (blood splash) or the right half to gain 1 (heart). Hold either side to
+  life (blood splash, and a potion-cork pop and glug) or the right half to gain
+  1 (heart). Life shows in a Diablo-style health orb that drains towards empty
+  at 0, with the number inside. Hold either side to
   change it by 10, repeating while you hold. A floating total shows the change
   for 2 seconds.
 - **Commander damage:** each panel shows small portraits of the opponents. To
@@ -100,7 +102,7 @@ them.
 ## Updating
 
 The app keeps an offline copy of itself. After changing any file, raise
-`VERSION` in `sw.js` (for example `wlia-v4`) so phones pick up the new version.
+`VERSION` in `sw.js` (for example `wlia-v5`) so phones pick up the new version.
 They switch over the next time the app is opened with a connection, after it has
 been closed once.
 

@@ -1,8 +1,8 @@
 // The game board: one rotated panel per seat, plus the small hub in the middle.
 import { AVATARS, avatarUrl, getAvatar } from './avatars.js';
-import { CMD_LETHAL, changeLife, commanderHit, cmdFrom, isOut, save, settle } from './game.js';
+import { CMD_LETHAL, START_LIFE, changeLife, commanderHit, cmdFrom, isOut, save, settle } from './game.js';
 import { bloodSplash, heartFloat, playAttack, toLocal } from './fx.js';
-import { attackSound, bloodSound, heartSound, victorySound, fallSound, unlockAudio } from './audio.js';
+import { attackSound, potionSound, heartSound, victorySound, fallSound, unlockAudio } from './audio.js';
 import { ICONS } from './icons.js';
 
 const HOLD_MS = 450;
@@ -95,7 +95,14 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
         <div class="life-zone">
           <button class="tap minus" aria-label="Lose 1 life"><span class="glyph">&minus;</span></button>
           <button class="tap plus" aria-label="Gain 1 life"><span class="glyph">+</span></button>
-          <div class="life" aria-live="polite"></div>
+          <div class="life">
+            <div class="orb" aria-hidden="true">
+              <div class="orb-liquid"></div>
+              <div class="orb-surface"><div class="orb-mask"></div><div class="orb-mask back"></div></div>
+              <div class="orb-glass"></div>
+            </div>
+            <span class="orb-num" aria-live="polite"></span>
+          </div>
           <div class="delta"></div>
           <button class="armed-pill"><img alt=""><span></span></button>
         </div>
@@ -113,6 +120,7 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
       frame: seat.querySelector('.frame'),
       lifeZone: seat.querySelector('.life-zone'),
       lifeNum: seat.querySelector('.life'),
+      orbNum: seat.querySelector('.orb-num'),
       deltaEl: seat.querySelector('.delta'),
       pill: seat.querySelector('.armed-pill'),
       badges: seat.querySelector('.badges'),
@@ -212,7 +220,7 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
     const local = toLocal(v.frame, v.rot, pt.x, pt.y);
     if (delta < 0) {
       bloodSplash(v.frame, local.x, local.y, Math.abs(delta) >= 10 ? 1.8 : 1);
-      bloodSound();
+      potionSound(Math.abs(delta) >= 10 ? 5 : 1);
     } else {
       heartFloat(v.frame, local.x, local.y);
       heartSound();
@@ -243,6 +251,7 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
       attackSound(cls, amount, cls === 'mage' || cls === 'sleeper' ? 0.52 : 0.56);
       v.attack = playAttack(v, attackerAvatar, amount, () => {
         v.hold = false;
+        potionSound(amount);
         afterChange(v, -amount);
       });
       saveAndSettle(); // stats and save happen at once; only the display waits
@@ -383,8 +392,15 @@ export function mountBoard(root, game, { settings, onMenu, onDice, onFinished })
   function render(v) {
     const i = v.i;
     if (!v.hold) {
-      v.lifeNum.textContent = game.life[i];
-      v.lifeNum.classList.toggle('low', game.life[i] <= 10);
+      // the health orb drains towards empty at 0 and is full at the starting life
+      const life = game.life[i];
+      const start = game.startLife || START_LIFE;
+      v.orbNum.textContent = life;
+      v.orbNum.classList.toggle('long', String(life).length > 2);
+      v.lifeNum.style.setProperty('--fill', Math.max(0, Math.min(1, life / start)).toFixed(3));
+      v.lifeNum.classList.toggle('low', life <= 10);
+      v.lifeNum.classList.toggle('empty', life <= 0);
+      v.lifeNum.classList.toggle('over', life > start);
     }
     v.badgeEls.forEach((b) => {
       const d = cmdFrom(game, i, b.src, b.slot);
